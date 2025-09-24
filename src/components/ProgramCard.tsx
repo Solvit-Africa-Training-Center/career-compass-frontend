@@ -17,6 +17,7 @@ interface Program {
   level?: string;
   language?: string;
   description?: string;
+  institutionWebsite?: string;
 }
 
 interface ProgramCardProps {
@@ -38,6 +39,10 @@ const ProgramCard: React.FC<ProgramCardProps> = ({ program, onApply }) => {
   const getTimeColor = () => {
     return program.isUrgent ? 'text-red-500' : 'text-primarycolor-500';
   };
+
+  const canApply = program.status === 'Open';
+  const hasWebsite = Boolean(program.institutionWebsite);
+  const applyLabel = hasWebsite ? 'Apply on Institution Site' : 'Apply Now';
 
   return (
     <div className={`p-4 rounded-lg border transition-all hover:shadow-md ${
@@ -127,17 +132,32 @@ const ProgramCard: React.FC<ProgramCardProps> = ({ program, onApply }) => {
       </div>
 
       <div className="flex space-x-2">
-        <button
-          onClick={() => onApply?.(program.id)}
-          disabled={program.status === 'Closed'}
-          className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
-            program.status === 'Closed'
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-primarycolor-600 text-white hover:bg-primarycolor-700'
-          }`}
-        >
-          Apply Now
-        </button>
+        {canApply ? (
+          hasWebsite ? (
+            <a
+              href={program.institutionWebsite}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors bg-primarycolor-600 text-white hover:bg-primarycolor-700 text-center`}
+            >
+              {applyLabel}
+            </a>
+          ) : (
+            <button
+              onClick={() => onApply?.(program.id)}
+              className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors bg-primarycolor-600 text-white hover:bg-primarycolor-700`}
+            >
+              {applyLabel}
+            </button>
+          )
+        ) : (
+          <button
+            disabled
+            className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors bg-gray-300 text-gray-500 cursor-not-allowed`}
+          >
+            {applyLabel}
+          </button>
+        )}
         <button 
           onClick={() => navigate(`/program-details/${program.id}`)}
           className={`px-3 py-2 rounded-lg border text-sm transition-colors ${
